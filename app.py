@@ -8,7 +8,7 @@ from sklearn.cluster import KMeans
 from sklearn.preprocessing import OneHotEncoder
 
 
-st.set_page_config(page_title="Retail Ads Planner", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Retail Ads Planner", page_icon="📊", layout="wide"); st.markdown("<style>body{background:#f6f8f6;color:#1d2b36}[data-testid=stMainBlockContainer]{max-width:1180px;padding-top:1.1rem}h1{font-size:2rem!important;letter-spacing:-.04em;color:#1d2b36}[data-testid=stVerticalBlockBorderWrapper]{background:#fff;border:1px solid #e3e9e8;border-radius:14px;box-shadow:0 12px 32px rgba(31,54,65,.06)}[data-testid=stMetric]{background:#f0f7f4;border-left:4px solid #23766d;border-radius:8px;padding:.8rem 1rem}[data-baseweb=select]>div{background:white;border-color:#dce3e2;border-radius:8px}div.stDownloadButton>button{background:#23766d;color:white;border:0;border-radius:8px;font-weight:650}</style>",unsafe_allow_html=True)
 DATA_PATH = Path(__file__).parent / "tech_advertising_campaigns_dataset.csv"
 SMALL_SAMPLE = 30
 CLUSTER_INPUTS = [
@@ -34,8 +34,8 @@ AUDIENCE_DIMENSIONS = {
     "Purchase intent": "purchase_intent_score",
 }
 GOAL_LABELS = {
-    "Maximize ROAS": "roas",
-    "Minimize CPA": "cpa",
+    "More revenue per ad dollar (ROAS)": "roas",
+    "Lower cost per conversion (CPA)": "cpa",
     "Maximize conversions per dollar": "conversions_per_dollar",
 }
 
@@ -98,7 +98,7 @@ def rank_platforms(frame, goal_key):
     if goal_key == "cpa":
         perf = perf.sort_values(["CPA ($)", "campaigns"], ascending=[True, False], na_position="last")
     else:
-        perf = perf.sort_values([goal_key, "campaigns"], ascending=[False, False])
+        perf = perf.sort_values(["ROAS" if goal_key == "roas" else goal_key, "campaigns"], ascending=[False, False])
     return perf.reset_index(drop=True)
 
 
@@ -126,13 +126,13 @@ def display_platform_table(perf, budget):
 
 
 df = load_data()
-st.title("Retail advertising planner")
-st.caption("Choose a campaign purpose and budget. The app ranks platforms using historical results in the selected scope.")
+st.title("Find platforms for your goal")
+st.caption("Choose a purpose and budget. Platform recommendations come first; audience traits are optional refinements.")
 
-scope = st.radio(
+scope = st.selectbox(
     "Analysis scope",
     ["All industries", "E-commerce only"],
-    horizontal=True,
+
     help="All platform recommendations and audience options below use this scope.",
 )
 scope_df = df.copy() if scope == "All industries" else df[df["industry_vertical"] == "E-commerce"].copy()
@@ -146,14 +146,14 @@ st.info(
 objectives = sorted(scope_df["campaign_objective"].dropna().unique().tolist())
 control_cols = st.columns([1.2, 1, 1.2])
 with control_cols[0]:
-    objective = st.selectbox("1. What is your campaign purpose?", objectives)
+    objective = st.selectbox("Campaign purpose", objectives)
 with control_cols[1]:
     budget = st.number_input(
-        "2. What is your total budget? ($)", min_value=100.0, value=10_000.0,
+        "Total budget ($)", min_value=100.0, value=10_000.0,
         step=1_000.0, format="%.2f",
     )
 with control_cols[2]:
-    goal_label = st.selectbox("3. What matters most?", list(GOAL_LABELS))
+    goal_label = st.selectbox("What matters most?", list(GOAL_LABELS))
 goal_key = GOAL_LABELS[goal_label]
 
 with st.expander("Optional: refine the recommendation with audience traits", expanded=False):
@@ -242,7 +242,7 @@ audience_perf["Sample"] = np.where(audience_perf["campaigns"] < SMALL_SAMPLE, "S
 if goal_key == "cpa":
     audience_perf = audience_perf.sort_values(["CPA ($)", "campaigns"], ascending=[True, False], na_position="last")
 else:
-    audience_perf = audience_perf.sort_values([goal_key, "campaigns"], ascending=[False, False])
+    audience_perf = audience_perf.sort_values(["ROAS" if goal_key == "roas" else goal_key, "campaigns"], ascending=[False, False])
 audience_view = audience_perf.rename(columns={
     audience_dimension: "Audience option", "campaigns": "Campaigns",
     "spend": "Historical spend ($)", "conversions": "Historical conversions",
