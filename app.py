@@ -8,7 +8,7 @@ from sklearn.cluster import KMeans
 from sklearn.preprocessing import OneHotEncoder
 
 
-st.set_page_config(page_title="Retail Ads Planner", page_icon="📊", layout="wide"); st.markdown("<style>body{background:#f6f8f6;color:#1d2b36}[data-testid=stMainBlockContainer]{max-width:1180px;padding-top:1.1rem}h1{font-size:2rem!important;letter-spacing:-.04em;color:#1d2b36}[data-testid=stVerticalBlockBorderWrapper]{background:#fff;border:1px solid #e3e9e8;border-radius:14px;box-shadow:0 12px 32px rgba(31,54,65,.06)}[data-testid=stMetric]{background:#f0f7f4;border-left:4px solid #23766d;border-radius:8px;padding:.8rem 1rem}[data-baseweb=select]>div{background:white;border-color:#dce3e2;border-radius:8px}div.stDownloadButton>button{background:#23766d;color:white;border:0;border-radius:8px;font-weight:650}</style>",unsafe_allow_html=True)
+st.set_page_config(page_title="Retail Ads Planner", page_icon="📊", layout="wide"); st.markdown("<style>body{background:#f6f8f6;color:#1d2b36}.stApp{background:#f6f8f6}[data-testid=stMainBlockContainer]{max-width:1180px;padding-top:1.1rem}h1{font-size:2rem!important;letter-spacing:-.04em;color:#1d2b36}[data-testid=stVerticalBlockBorderWrapper]{background:#fff;border:1px solid #e3e9e8;border-radius:14px;box-shadow:0 12px 32px rgba(31,54,65,.06)}[data-testid=stMetric]{background:#f0f7f4;border-left:4px solid #23766d;border-radius:8px;padding:.8rem 1rem}[data-baseweb=select]>div{background:white;border-color:#dce3e2;border-radius:8px}div.stDownloadButton>button{background:#23766d;color:white;border:0;border-radius:8px;font-weight:650}</style>",unsafe_allow_html=True)
 DATA_PATH = Path(__file__).parent / "tech_advertising_campaigns_dataset.csv"
 SMALL_SAMPLE = 30
 CLUSTER_INPUTS = [
@@ -126,7 +126,7 @@ def display_platform_table(perf, budget):
 
 
 df = load_data()
-st.title("Find platforms for your goal")
+st.markdown('<div style="display:flex;align-items:center;gap:11px;font-weight:700;margin:0 0 30px;color:#1d2b36"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#23766d;color:white">R</span>Retail Ads Planner <span style="margin-left:auto;color:#71808b;font-size:12px;font-weight:400">Historical campaign data · 10,000 campaigns</span></div>', unsafe_allow_html=True); st.markdown('<div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#23766d">Campaign insights</div>', unsafe_allow_html=True); st.title("Find platforms for your goal")
 st.caption("Choose a purpose and budget. Platform recommendations come first; audience traits are optional refinements.")
 
 scope = st.selectbox(
